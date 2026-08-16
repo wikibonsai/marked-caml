@@ -231,6 +231,11 @@ export function caml(opts: CamlOptions): MarkedExtension {
         let modified: string = markdown;
         const replacements: { start: number; end: number; replacement: string }[] = [];
         const handledPositions: Set<number> = new Set();
+        // attrs collect across TWO passes (multi-line first, standard second) but the
+        // attrbox must render in SOURCE order -- buffer with offsets, sort, then insert
+        // (insertion order is render order; two sequential passes put every multi-line
+        // key ahead of every single-line key)
+        const pending: { start: number; key: string; item: CamlValData }[] = [];
 
         // 1. First pass: handle multi-line single attributes (`:key:: >\n  content\n`)
         //    These are standalone CAML attrs whose value is a multi-line block
@@ -266,7 +271,7 @@ export function caml(opts: CamlOptions): MarkedExtension {
             ? content
             : (followedByContent ? content.replace(/\n+$/, '') : content.replace(/\n$/, ''));
           item.string = ' ' + marker + '\n' + stringContent;
-          addToCollection(key, item);
+          pending.push({ start, key, item });
 
           handledPositions.add(start);
           replacements.push({
@@ -342,7 +347,7 @@ export function caml(opts: CamlOptions): MarkedExtension {
               });
               if (items.length > 0) {
                 for (const item of items) {
-                  addToCollection(key, item);
+                  pending.push({ start, key, item });
                 }
               }
               continue;
@@ -358,7 +363,7 @@ export function caml(opts: CamlOptions): MarkedExtension {
           if (items.length === 0) { continue; }
 
           for (const item of items) {
-            addToCollection(key, item);
+            pending.push({ start, key, item });
           }
 
           replacements.push({
@@ -366,6 +371,12 @@ export function caml(opts: CamlOptions): MarkedExtension {
             end: start + fullMatch.length,
             replacement: '',
           });
+        }
+
+        // flush the buffered attrs in SOURCE order (stable for same-key items)
+        pending.sort((a, b) => a.start - b.start);
+        for (const p of pending) {
+          addToCollection(p.key, p.item);
         }
 
         // Apply replacements in reverse order
