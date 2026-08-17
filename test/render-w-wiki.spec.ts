@@ -67,6 +67,13 @@ function run(contextMsg: string, tests: RenderCase[]): void {
 (hasWikirefsSibling ? describe : describe.skip)('marked-caml: caml + wikirefs', () => {
 
   before(() => {
+    // THE JOINT-CASE RULE (see both spec READMEs): when caml + wikirefs run
+    // together, caml owns the attrbox — the dt carries caml's key__<slug>, not
+    // wikirefs' standalone reftype__. wikirefs-spec cases assert the STANDALONE
+    // contract, so adapt their dts for this co-registered suite (idempotent).
+    wikiAttrCases.forEach((testcase: WikiRefTestCase) => {
+      testcase.html = testcase.html.replace(/<dt class="reftype__/g, '<dt class="key__');
+    });
     // in the caml + wikirefs dual, caml's preprocess disrupts marked-footnote's footnote
     // formation on the attr-in-footnote-def line, so the 2 gfm-footnote fixtures render as
     // plain text + a body wikilink (not a footnote). Override with the dual's actual output.
@@ -84,7 +91,8 @@ function run(contextMsg: string, tests: RenderCase[]): void {
     const md = new Marked(markedFootnote(), wikirefsExtension(makeMockOptsForRenderOnly()), camlExtension());
     const html: string = (await md.parse(':attrtype::[[fname-a]]\n')) as string;
     assert.strictEqual((html.match(/<aside class="attrbox">/g) || []).length, 1, 'exactly one attrbox (no double)');
-    assert.ok(html.includes('<a class="attr wiki reftype__attrtype"'), 'wiki value resolved by wikirefs');
+    assert.ok(html.includes('<a class="attr wiki"'), 'wiki value resolved by wikirefs (clean anchor -- the key rides the dt)');
+    assert.ok(html.includes('<dt class="key__attrtype">'), 'caml key__ dt (the joint-case rule)');
   });
 
   describe('render', () => {

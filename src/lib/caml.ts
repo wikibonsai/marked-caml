@@ -52,17 +52,18 @@ export function caml(opts: CamlOptions): MarkedExtension {
 
     for (const key in attributeCollection) {
       html += '<div class="' + (opts.cssNames.attrItem || 'attr-item') + '">\n';
-      html += `<dt>${key}</dt>\n`;
+      // the key's class rides the dt (key__<slug> -- the composer owns the
+      // contract); value spans carry structure + type only. See caml-spec.
+      html += `<dt class="${CAML.keyCssClass(key)}">${key}</dt>\n`;
       for (const item of attributeCollection[key]) {
-        const keySlug: string = key.trim().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
         // caml does NOT resolve wikirefs. A wiki value renders as a plain string — a
         // span with the 'string' type class showing the literal [[fname]] — exactly
         // like any string value. A co-registered marked-wikirefs finds attr spans whose
         // text is [[...]] and upgrades them to links (the hand-off — see
         // caml-wikiref-handoff). With no wikirefs, the string span is the output.
-        const typeCls: string = item.type === 'wiki' ? 'string' : item.type;
+        const typeCls: string = CAML.attrCssClasses(item.type)[1];
         const display: string = displayText(item);
-        html += `<dd><span class="${opts.cssNames.attr || 'attr'} ${typeCls} ${keySlug}">${display}</span></dd>\n`;
+        html += `<dd><span class="${opts.cssNames.attr || 'attr'} ${typeCls}">${display}</span></dd>\n`;
       }
       html += '</div>\n';
     }

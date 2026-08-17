@@ -113,7 +113,7 @@ describe('marked-caml: caml alone (no wikirefs)', () => {
     it('renders a wiki value as a plain string span (no href, no marker)', () => {
       const md = new Marked(camlExtension());
       const html: string = md.parse(':linktype::[[fname-a]]\n') as string;
-      assert.ok(html.includes('<span class="attr string linktype">[[fname-a]]</span>'), 'string span with [[fname]]');
+      assert.ok(html.includes('<span class="attr string">[[fname-a]]</span>'), 'string span with [[fname]]');
       assert.ok(!/href=/.test(html), 'must NOT fabricate an href');
       assert.ok(!html.includes('data-wikiref'), 'no hand-off attribute in output');
     });
@@ -124,7 +124,7 @@ describe('marked-caml: caml alone (no wikirefs)', () => {
         resolveHtmlText: (f: string) => f,
       } as any));
       const html: string = md.parse(':attrtype::[[fname-a]]\n') as string;
-      assert.ok(html.includes('<span class="attr string attrtype">[[fname-a]]</span>'), 'string span (resolvers ignored)');
+      assert.ok(html.includes('<span class="attr string">[[fname-a]]</span>'), 'string span (resolvers ignored)');
       assert.ok(!/href=/.test(html), 'no href even with resolvers');
     });
 
