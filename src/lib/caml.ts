@@ -52,16 +52,17 @@ export function caml(opts: CamlOptions): MarkedExtension {
 
     for (const key in attributeCollection) {
       html += '<div class="' + (opts.cssNames.attrItem || 'attr-item') + '">\n';
-      // the key's class rides the dt (key__<slug> -- the composer owns the
-      // contract); value spans carry structure + type only. See caml-spec.
-      html += `<dt class="${CAML.keyCssClass(key)}">${key}</dt>\n`;
+      // the key's class rides the dt: the cssNames.key prefix + the slug. this
+      // parser owns its class assembly (mirroring wikirefs' cssNames.reftype dt);
+      // slugify is the one shared primitive. value spans carry structure + type.
+      html += `<dt class="${opts.cssNames.key || 'key__'}${CAML.slugify(key)}">${key}</dt>\n`;
       for (const item of attributeCollection[key]) {
         // caml does NOT resolve wikirefs. A wiki value renders as a plain string — a
         // span with the 'string' type class showing the literal [[fname]] — exactly
         // like any string value. A co-registered marked-wikirefs finds attr spans whose
         // text is [[...]] and upgrades them to links (the hand-off — see
         // caml-wikiref-handoff). With no wikirefs, the string span is the output.
-        const typeCls: string = CAML.attrCssClasses(item.type)[1];
+        const typeCls: string = (item.type === 'wiki') ? 'string' : item.type;
         const display: string = displayText(item);
         html += `<dd><span class="${opts.cssNames.attr || 'attr'} ${typeCls}">${display}</span></dd>\n`;
       }

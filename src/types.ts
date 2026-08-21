@@ -8,6 +8,7 @@ export interface OptCssNames {
   attr?: string;
   attrbox?: string;
   attrItem?: string;
+  key?: string;
 }
 
 export interface CamlOptions {

@@ -15,6 +15,7 @@ export default function camlExtension(opts: Partial<CamlOptions> = {}): MarkedEx
       attr: 'attr',
       attrbox: 'attrbox',
       attrItem: 'attr-item',
+      key: 'key__',
     },
     // NB: no resolvers here — caml does NOT resolve wikirefs. It owns the attrbox
     // and emits unresolved wiki markers that a co-registered marked-wikirefs resolves
