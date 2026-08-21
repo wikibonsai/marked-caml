@@ -46,21 +46,17 @@ For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree
 
 ## Options
 
-### `addAttr: (key: string, value: string) => void`
-
-Called once per collected caml attribute (key/value pair); use for metadata or indexing. A wiki-valued attribute is reported with the literal `[[fname]]` as the value — caml does not resolve wikirefs (a co-registered `marked-wikirefs` resolves the rendered value in a later pass; see the caml ⇄ wikirefs hand-off).
-
 ### `attrs`
 
 These are attrbox-specific options.
 
 #### `attrs.enable`
 
-A boolean property that toggles parsing and rendering wikiattrs on/off.
+A boolean property that toggles parsing and rendering attrs on/off.
 
 #### `attrs.render`
 
-A boolean property that toggles rendering wikiattrs on/off. This is useful in the scenario where wikiattrs are used for metadata and not for display purposes; like a yaml-stand-in.
+A boolean property that toggles rendering attrs on/off. This is useful in the scenario where attrs are used for metadata and not for display purposes; like a yaml-stand-in.
 
 ### `cssNames`
 
