@@ -25,7 +25,12 @@ import { wikiAttrCases, makeMockOptsForRenderOnly } from 'wikirefs-spec';
 // regression) + the resolved wiki cases (wikiAttrCases). marked registers caml LAST so its
 // hooks run first (marked runs hooks in reverse registration order). The dual is async
 // (wikirefs' embed hook is async), so parses are awaited.
-interface RenderCase { mkdn: string; html: string; descr?: string; }
+interface RenderCase { mkdn: string; html: string; descr?: string; caml?: boolean; }
+
+// a row with `caml: false` asserts the wikirefs-ALONE reading; here caml is
+// co-registered and legitimately reads the shape as a caml attr, so skip it.
+// NB default (undefined) = valid with caml, so this must be `!== false`.
+const validUnderCaml = (testcase: RenderCase): boolean => testcase.caml !== false;
 
 // marked HTML adjustments (marked preserves leading whitespace + preprocesses multi-line
 // attrs first, so they appear before regular attrs in the attrbox).
@@ -98,7 +103,10 @@ function run(contextMsg: string, tests: RenderCase[]): void {
   describe('render', () => {
 
     run('mkdn -> html; primitives (same output as caml alone)', camlCases as RenderCase[]);
-    run('mkdn -> html; wiki values resolved by wikirefs', wikiAttrCases as RenderCase[]);
+    // `caml: false` rows are excluded: their expectations assume wikirefs ALONE (the line
+    // is NOT a wikiattr and stays prose) — but in this dual, caml legitimately reads those
+    // shapes as caml attrs (e.g. 'attrtype:: [[]]' -> a string attr).
+    run('mkdn -> html; wiki values resolved by wikirefs', (wikiAttrCases as RenderCase[]).filter(validUnderCaml));
 
   });
 
