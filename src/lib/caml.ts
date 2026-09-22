@@ -27,6 +27,8 @@ export function caml(opts: CamlOptions): MarkedExtension {
    * Get display text for a resolved CAML value.
    * For multi-line strings (folded/literal), use the resolved value.
    * For everything else, use the string representation.
+   * Note-derived text is escaped at this render boundary, BEFORE the
+   * newline->br conversion so the <br> survives.
    */
   function displayText(item: CamlValData): string {
     let text: string;
@@ -35,8 +37,7 @@ export function caml(opts: CamlOptions): MarkedExtension {
     } else {
       text = item.string;
     }
-    // convert newlines to <br> for proper HTML rendering of multi-line values
-    return text.replace(/\n/g, '<br>');
+    return CAML.escapeHTML(text).replace(/\n/g, '<br>');
   }
 
   /**
@@ -55,7 +56,8 @@ export function caml(opts: CamlOptions): MarkedExtension {
       // the key's class rides the dt: the cssNames.key prefix + the slug. this
       // parser owns its class assembly (mirroring wikirefs' cssNames.reftype dt);
       // slugify is the one shared primitive. value spans carry structure + type.
-      html += `<dt class="${opts.cssNames.key || 'key__'}${CAML.slugify(key)}">${key}</dt>\n`;
+      // note-derived key is escaped at this render boundary.
+      html += `<dt class="${opts.cssNames.key || 'key__'}${CAML.slugify(key)}">${CAML.escapeHTML(key)}</dt>\n`;
       for (const item of attributeCollection[key]) {
         // caml does NOT resolve wikirefs. A wiki value renders as a plain string — a
         // span with the 'string' type class showing the literal [[fname]] — exactly
@@ -226,8 +228,8 @@ export function caml(opts: CamlOptions): MarkedExtension {
 
         // normalize CRLF -> LF so multi-line block-scalar detection (which keys off
         // a '\n' right after the >/| indicator + indented continuation lines) works
-        // on files saved with Windows line endings. marked, unlike markdown-it,
-        // doesn't normalize line endings before the preprocess hook.
+        // on files saved with Windows line endings (marked does not normalize
+        // line endings before the preprocess hook).
         markdown = markdown.replace(/\r\n/g, '\n');
 
         let modified: string = markdown;
@@ -303,8 +305,8 @@ export function caml(opts: CamlOptions): MarkedExtension {
           // '[[a]],[[b]] some text'. A comma AFTER the whitespace is a list separator,
           // so padded lists like '[[a]] , [[b]]' are allowed.
           if (valText && /\]\][ \t]*[^\s,\]]/.test(valText)) { continue; }
-          // labelled wikilinks are typed wikilinks, not attrs (parity with
-          // markdown-it-caml): a wikiattr value is a bare reference ('[[target]]'), so a
+          // labelled wikilinks are typed wikilinks, not attrs: a wikiattr value is
+          // a bare reference ('[[target]]'), so a
           // label ('[[target|label]]') means display-text prose — caml stands down and
           // lets wikirefs render the typed wikilink (e.g. ':linktype::[[fname|label]]').
           // (A bare '[[target]]' stays a wikiattr; a malformed '[fname]' stays a caml
