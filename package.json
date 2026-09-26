@@ -29,7 +29,8 @@
   "dependencies": {
     "caml-mkdn": "^0.0.12",
     "defu": "^6.1.7",
-    "marked": "^15.0.4"
+    "marked": "^15.0.4",
+    "@wikibonsai/twine-utils": "^0.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.2",

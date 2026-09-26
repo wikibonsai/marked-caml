@@ -3,6 +3,7 @@ import type { CamlValData } from 'caml-mkdn';
 import type { CamlOptions } from '../types';
 
 import * as CAML from 'caml-mkdn';
+import { escapeHTML, slugify } from '@wikibonsai/twine-utils';
 
 
 // exported for test access
@@ -37,7 +38,7 @@ export function caml(opts: CamlOptions): MarkedExtension {
     } else {
       text = item.string;
     }
-    return CAML.escapeHTML(text).replace(/\n/g, '<br>');
+    return escapeHTML(text).replace(/\n/g, '<br>');
   }
 
   /**
@@ -57,7 +58,7 @@ export function caml(opts: CamlOptions): MarkedExtension {
       // parser owns its class assembly (mirroring wikirefs' cssNames.reftype dt);
       // slugify is the one shared primitive. value spans carry structure + type.
       // note-derived key is escaped at this render boundary.
-      html += `<dt class="${opts.cssNames.key || 'key__'}${CAML.slugify(key)}">${CAML.escapeHTML(key)}</dt>\n`;
+      html += `<dt class="${opts.cssNames.key || 'key__'}${slugify(key)}">${escapeHTML(key)}</dt>\n`;
       for (const item of attributeCollection[key]) {
         // caml does NOT resolve wikirefs. A wiki value renders as a plain string — a
         // span with the 'string' type class showing the literal [[fname]] — exactly
