@@ -1,8 +1,8 @@
 import type { MarkedExtension } from 'marked';
-import type { CamlValData } from 'caml-mkdn';
+import type { CamlValData } from '@wikibonsai/caml';
 import type { CamlOptions } from '../types';
 
-import * as CAML from 'caml-mkdn';
+import * as CAML from '@wikibonsai/caml';
 import { escapeHTML, slugify } from '@wikibonsai/twine-utils';
 
 

@@ -11,7 +11,7 @@ try { const m = require('marked-wikirefs'); wikirefsExtension = (m && m.default)
 /* eslint-enable @typescript-eslint/no-var-requires */
 const hasWikirefsSibling: boolean = !!wikirefsExtension;
 
-import { makeMockOptsForRenderOnly } from 'wikirefs-spec';
+import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
 
 let mockOpts: any;

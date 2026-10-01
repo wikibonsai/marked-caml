@@ -12,10 +12,10 @@ try { const m = require('marked-wikirefs'); wikirefsExtension = (m && m.default)
 /* eslint-enable @typescript-eslint/no-var-requires */
 const hasWikirefsSibling: boolean = !!wikirefsExtension;
 
-import type { CamlTestCase } from 'caml-spec';
-import { camlCases } from 'caml-spec';
-import type { WikiRefTestCase } from 'wikirefs-spec';
-import { wikiAttrCases, makeMockOptsForRenderOnly } from 'wikirefs-spec';
+import type { CamlTestCase } from '@wikibonsai/caml-spec';
+import { camlCases } from '@wikibonsai/caml-spec';
+import type { WikiRefTestCase } from '@wikibonsai/wikirefs-spec';
+import { wikiAttrCases, makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
 
 // caml + wikirefs co-registered. caml owns the attrbox (wikirefs stands down — caml's

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 
-import type { CamlValData } from 'caml-mkdn';
+import type { CamlValData } from '@wikibonsai/caml';
 
 import { Marked } from 'marked';
 import camlExtension from '../src';
 import { attributeCollection } from '../src/lib/caml';
 
-import type { CamlTestCase } from 'caml-spec';
-import { camlCases, camlWikiNoParseCases } from 'caml-spec';
+import type { CamlTestCase } from '@wikibonsai/caml-spec';
+import { camlCases, camlWikiNoParseCases } from '@wikibonsai/caml-spec';
 
 
 // caml ALONE (no marked-wikirefs co-registered). caml never resolves wikirefs — a
