@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
-
-import type { CamlValData } from '@wikibonsai/caml';
-
 import { Marked } from 'marked';
-import camlExtension from '../src';
-import { attributeCollection } from '../src/lib/caml';
 
+import type * as caml from '@wikibonsai/caml';
 import type { CamlTestCase } from '@wikibonsai/caml-spec';
 import { camlCases, camlWikiNoParseCases } from '@wikibonsai/caml-spec';
+
+import camlExtension from '../src';
+import { attributeCollection } from '../src/lib/caml';
 
 
 // caml ALONE (no marked-wikirefs co-registered). caml never resolves wikirefs — a
@@ -53,8 +52,8 @@ function run(contextMsg: string, tests: CamlTestCase[]): void {
           const expdParse: any = test.data.parse;
           for (const key in expdParse) {
             assert.ok(attributeCollection[key], `expected key "${key}" in attributeCollection`);
-            const expdItems: CamlValData[] = expdParse[key];
-            const actlItems: CamlValData[] = attributeCollection[key];
+            const expdItems: caml.CamlValData[] = expdParse[key];
+            const actlItems: caml.CamlValData[] = attributeCollection[key];
             assert.strictEqual(actlItems.length, expdItems.length, `item count mismatch for key "${key}"`);
             for (let j = 0; j < expdItems.length; j++) {
               assert.strictEqual(actlItems[j].type, expdItems[j].type, `type mismatch for "${key}"[${j}]`);

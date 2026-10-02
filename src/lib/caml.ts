@@ -1,9 +1,10 @@
 import type { MarkedExtension } from 'marked';
-import type { CamlValData } from '@wikibonsai/caml';
-import type { CamlOptions } from '../types';
 
+import type { CamlValData } from '@wikibonsai/caml';
 import * as CAML from '@wikibonsai/caml';
-import { escapeHTML, slugify } from '@wikibonsai/twine-utils';
+import * as twine from '@wikibonsai/twine-utils';
+
+import type { CamlOptions } from '../types';
 
 
 // exported for test access
@@ -38,7 +39,7 @@ export function caml(opts: CamlOptions): MarkedExtension {
     } else {
       text = item.string;
     }
-    return escapeHTML(text).replace(/\n/g, '<br>');
+    return twine.escapeHTML(text).replace(/\n/g, '<br>');
   }
 
   /**
@@ -58,7 +59,7 @@ export function caml(opts: CamlOptions): MarkedExtension {
       // parser owns its class assembly (mirroring wikirefs' cssNames.reftype dt);
       // slugify is the one shared primitive. value spans carry structure + type.
       // note-derived key is escaped at this render boundary.
-      html += `<dt class="${opts.cssNames.key || 'key__'}${slugify(key)}">${escapeHTML(key)}</dt>\n`;
+      html += `<dt class="${opts.cssNames.key || 'key__'}${twine.slugify(key)}">${twine.escapeHTML(key)}</dt>\n`;
       for (const item of attributeCollection[key]) {
         // caml does NOT resolve wikirefs. A wiki value renders as a plain string — a
         // span with the 'string' type class showing the literal [[fname]] — exactly
