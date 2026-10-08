@@ -14,14 +14,14 @@ Note that this plugin only parses the input -- it is up to you to handle and sto
 Install with [npm](https://docs.npmjs.com/cli/v9/commands/npm-install):
 
 ```
-$ npm install marked-caml
+$ npm install @wikibonsai/marked-caml
 ```
 
 ## Use
 
 ```js
 import { marked } from 'marked';
-import camlExtension from 'marked-caml';
+import camlExtension from '@wikibonsai/marked-caml';
 
 // Add the caml extension to marked
 marked.use(camlExtension(options));
@@ -33,10 +33,10 @@ const html = marked.parse(':caml::attributes\n');
 Require style imports work as well:
 
 ```js
-const camlExtension = require('marked-caml');
+const camlExtension = require('@wikibonsai/marked-caml');
 
 // if you encounter issues, try:
-const camlExtension = require('marked-caml').default;
+const camlExtension = require('@wikibonsai/marked-caml').default;
 
 ```
 

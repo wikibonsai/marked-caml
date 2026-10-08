@@ -7,7 +7,7 @@ import camlExtension from '../src';
 // if it isn't installed, the dual case SKIPS rather than crashing on a missing import.
 /* eslint-disable @typescript-eslint/no-var-requires */
 let wikirefsExtension: any;
-try { const m = require('marked-wikirefs'); wikirefsExtension = (m && m.default) || m; } catch { /* sibling absent — dual case skips */ }
+try { const m = require('@wikibonsai/marked-wikirefs'); wikirefsExtension = (m && m.default) || m; } catch { /* sibling absent — dual case skips */ }
 /* eslint-enable @typescript-eslint/no-var-requires */
 const hasWikirefsSibling: boolean = !!wikirefsExtension;
 

@@ -8,7 +8,7 @@ import camlExtension from '../src';
 // crashing the file on a missing import.
 /* eslint-disable @typescript-eslint/no-var-requires */
 let wikirefsExtension: any;
-try { const m = require('marked-wikirefs'); wikirefsExtension = (m && m.default) || m; } catch { /* sibling not installed — dual suite skips */ }
+try { const m = require('@wikibonsai/marked-wikirefs'); wikirefsExtension = (m && m.default) || m; } catch { /* sibling not installed — dual suite skips */ }
 /* eslint-enable @typescript-eslint/no-var-requires */
 const hasWikirefsSibling: boolean = !!wikirefsExtension;
 
