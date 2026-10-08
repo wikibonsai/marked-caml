@@ -7,7 +7,12 @@ import camlExtension from '../src';
 // if it isn't installed, the dual case SKIPS rather than crashing on a missing import.
 /* eslint-disable @typescript-eslint/no-var-requires */
 let wikirefsExtension: any;
-try { const m = require('@wikibonsai/marked-wikirefs'); wikirefsExtension = (m && m.default) || m; } catch { /* sibling absent — dual case skips */ }
+// package-name first (published/pnp future); relative dist fallback because
+// berry cannot materialize a virtualized portal (peer-carrying sibling) under
+// the pnpm linker — without it the dual suite silently skips.
+try { const m = require('@wikibonsai/marked-wikirefs'); wikirefsExtension = (m && m.default) || m; } catch {
+  try { const m = require('../../marked-wikirefs/dist/index.cjs.js'); wikirefsExtension = (m && m.default) || m; } catch { /* sibling not built — dual suite skips */ }
+}
 /* eslint-enable @typescript-eslint/no-var-requires */
 const hasWikirefsSibling: boolean = !!wikirefsExtension;
 
