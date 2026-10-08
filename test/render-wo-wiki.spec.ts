@@ -30,7 +30,7 @@ function markedifyHtml(descr: string, html: string): string {
         const multiLine = items.filter((i: string) => i.includes('<br>'));
         const regular = items.filter((i: string) => !i.includes('<br>') && i.trim());
         return open + multiLine.join('') + regular.join('') + close;
-      }
+      },
     );
   }
   return html;
