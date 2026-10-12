@@ -38,6 +38,7 @@ function markedifyHtml(descr: string, html: string): string {
 
 function run(contextMsg: string, tests: CamlTestCase[]): void {
   context(contextMsg, () => {
+
     let i: number = 0;
     for (const test of tests) {
       const desc: string = `[${('00' + (++i)).slice(-3)}] ` + (test.descr || '');
@@ -63,6 +64,7 @@ function run(contextMsg: string, tests: CamlTestCase[]): void {
         }
       });
     }
+
   });
 }
 
