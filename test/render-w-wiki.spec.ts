@@ -18,7 +18,7 @@ try { const m = require('@wikibonsai/marked-wikirefs'); wikirefsExtension = (m &
 const hasWikirefsSibling: boolean = !!wikirefsExtension;
 
 import type { CamlTestCase } from '@wikibonsai/caml-spec';
-import { camlCases } from '@wikibonsai/caml-spec';
+import { camlCases, camlWikiParseCases } from '@wikibonsai/caml-spec';
 import type { WikiRefTestCase } from '@wikibonsai/wikirefs-spec';
 import { wikiAttrCases, makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
@@ -36,6 +36,19 @@ interface RenderCase { mkdn: string; html: string; descr?: string; caml?: boolea
 // co-registered and legitimately reads the shape as a caml attr, so skip it.
 // NB default (undefined) = valid with caml, so this must be `!== false`.
 const validUnderCaml = (testcase: RenderCase): boolean => testcase.caml !== false;
+
+// caml-spec's wiki-parse html is ILLUSTRATIVE (resolver-less; see the spec file header) —
+// map it onto this suite's mock-resolved fixtures (hrefs under /tests/fixtures, titles
+// as link text, body [[fname-a]] resolved by the co-registered wikirefs).
+function fixturize(html: string): string {
+  return html
+    .replace(/(href=")\/fname-/g, '$1/tests/fixtures/fname-')
+    .replace(/(data-href=")\/fname-/g, '$1/tests/fixtures/fname-')
+    .replace(/>fname-a<\/a>/g, '>title a</a>')
+    .replace(/>fname-b<\/a>/g, '>title b</a>')
+    .replace(/>fname-c<\/a>/g, '>title c</a>')
+    .replace(/<p>\[\[fname-a\]\]<\/p>/g, '<p><a class="wiki link" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a></p>');
+}
 
 // marked HTML adjustments (marked preserves leading whitespace + preprocesses multi-line
 // attrs first, so they appear before regular attrs in the attrbox).
@@ -114,6 +127,13 @@ function run(contextMsg: string, tests: RenderCase[]): void {
     // is NOT a wikiattr and stays prose) — but in this dual, caml legitimately reads those
     // shapes as caml attrs (e.g. 'attrtype:: [[]]' -> a string attr).
     run('mkdn -> html; wiki values resolved by wikirefs', (wikiAttrCases as RenderCase[]).filter(validUnderCaml));
+
+    // caml-spec's wiki-parse rows — THE net for the caml<->wikiref handoff rule
+    // (incl. the 'malformed; ...not attr' demotions). The spec html is illustrative
+    // (resolver-less); fixturize() maps it onto this suite's mock-resolved fixtures,
+    // and run()'s markedifyHtml handles marked's leading-whitespace quirk.
+    run('mkdn -> html; caml-spec wiki-parse (handoff: bare refs are attrs, non-bare demote)',
+      camlWikiParseCases.map((tc: CamlTestCase): RenderCase => ({ ...tc, html: fixturize(tc.html) })));
 
   });
 
