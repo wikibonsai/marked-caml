@@ -16,16 +16,6 @@ import camlExtension from '../src';
 
 describe('marked-caml: malformed', () => {
 
-  // a key with no value never matches the caml attr grammar — the raw text passes through.
-  it('attr; key no value; no crash', () => {
-    const mkdn: string = ': key ::\n';
-    const md: Marked = new Marked(camlExtension());
-    let actl: string = '';
-    assert.doesNotThrow(() => { actl = md.parse(mkdn) as string; });
-    assert.strictEqual(typeof actl, 'string');
-    assert.ok(actl.includes(': key ::'), 'unmatched key-only attr text should pass through');
-  });
-
   // a value with no key never matches — the raw text passes through.
   it('attr; value no key; no crash', () => {
     const mkdn: string = ':: value\n';
@@ -97,7 +87,6 @@ describe('marked-caml: malformed', () => {
     assert.strictEqual(typeof actl, 'string');
     assert.ok(actl.includes('some prose'), 'leading prose should survive into output');
     assert.ok(actl.includes('more prose'), 'trailing prose should survive into output');
-    assert.ok(actl.includes(': broken ::'), 'malformed attr line should pass through');
   });
 
 });

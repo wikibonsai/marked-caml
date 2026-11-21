@@ -360,6 +360,9 @@ export function caml(opts: CamlOptions): MarkedExtension {
             } else {
               items = parseMkdnList(valText);
             }
+          } else if (valText.trim().length === 0) {
+            // no value follows: an empty value, which resolves to null
+            items = [CAML.resolve('')];
           } else {
             // inline value (single or comma-separated)
             // multi-line indicators in comma lists are treated as literal strings
