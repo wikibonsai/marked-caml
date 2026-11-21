@@ -46,6 +46,14 @@ For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree
 
 ## Options
 
+### `addAttr: (key: string, value: string) => void`
+
+Called once per value as attrs are parsed; use for metadata or indexing.
+
+- Values fire one at a time, in document order. A list value fires once per item.
+- An empty value (`: key ::` with no list items following) fires once with `''`, which caml resolves to `null`.
+- A repeated key fires again for each new value. For caml's merged data, use `load(content).data` from [caml](https://github.com/wikibonsai/caml).
+
 ### `attrs`
 
 These are attrbox-specific options.
