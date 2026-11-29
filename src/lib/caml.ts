@@ -61,14 +61,20 @@ export function caml(opts: CamlOptions): MarkedExtension {
       html += '<div class="' + (opts.cssNames.attrItem || 'attr-item') + '">\n';
       // the dt class is the cssNames.key prefix + the key's slug; the note-derived key is escaped here.
       const keyCls: string = `${opts.cssNames.key || 'key__'}${twine.slugify(key)}`;
-      html += `<dt class="${keyCls}">${twine.escapeHTML(key)}</dt>\n`;
+      html += `<dt class="${keyCls}">`
+            +   twine.escapeHTML(key)
+            + '</dt>\n';
       for (const item of attributeCollection[key]) {
         // a wiki value renders as a plain string span (the 'string' type class) showing the literal
         // [[fname]]; a co-registered marked-wikirefs upgrades those spans to links.
         const typeCls: string = (item.type === 'wiki') ? 'string' : item.type;
         const display: string = displayText(item);
         const valCls: string = `${opts.cssNames.attr || 'attr'} ${typeCls}`;
-        html += `<dd><span class="${valCls}">${display}</span></dd>\n`;
+        html += '<dd>'
+              +   `<span class="${valCls}">`
+              +     display
+              +   '</span>'
+              + '</dd>\n';
       }
       html += '</div>\n';
     }
