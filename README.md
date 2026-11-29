@@ -1,9 +1,10 @@
 # marked-caml
 
 [![A WikiBonsai Project](https://img.shields.io/badge/%F0%9F%8E%8B-A%20WikiBonsai%20Project-brightgreen)](https://github.com/wikibonsai/wikibonsai)
+[![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 [![NPM package](https://img.shields.io/npm/v/marked-caml)](https://npmjs.org/package/marked-caml)
 
-A marked plugin to process [caml](https://github.com/wikibonsai/caml-mkdn) -- Colon Attribute Markup Language.
+A [marked](https://marked.js.org/) extension to process [caml](https://github.com/wikibonsai/caml) (Colon Attribute Markup Language) attributes.
 
 Note that this plugin only parses the input -- it is up to you to handle and store metadata.
 
@@ -42,7 +43,7 @@ const camlExtension = require('@wikibonsai/marked-caml').default;
 
 ## Syntax
 
-For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree/main/spec) repo.
+For syntax specifications, see the [caml-spec](https://github.com/wikibonsai/caml/tree/main/spec) folder of the caml repo.
 
 ## System
 
@@ -99,10 +100,6 @@ Called once per value as attrs are parsed; use for metadata or indexing.
 
 These are attrbox-specific options.
 
-#### `attrs.enable`
-
-A boolean property that toggles parsing and rendering attrs on/off.
-
 #### `attrs.render`
 
 A boolean property that toggles rendering attrs on/off. This is useful in the scenario where attrs are used for metadata and not for display purposes; like a yaml-stand-in.
@@ -118,6 +115,10 @@ Classname for attrs. Default is `attr`.
 #### `cssNames.attrbox`
 
 Classname for the attrbox. Default is `attrbox`.
+
+#### `cssNames.attrItem`
+
+Classname for the block that holds one key and its values. Default is `attr-item`.
 
 #### `cssNames.key`
 
