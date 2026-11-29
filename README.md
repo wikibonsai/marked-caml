@@ -44,6 +44,47 @@ const camlExtension = require('@wikibonsai/marked-caml').default;
 
 For syntax specifications, see the [caml-spec](https://github.com/caml-mkdn/tree/main/spec) repo.
 
+## System
+
+The extension merges the caller's options over the defaults and hands marked two hooks. The preprocess hook strips `: key :: value` lines out of the markdown into a collection and reports each value through `addAttr`; the postprocess hook renders that collection as one attrbox ahead of the html. Attr syntax and value typing come from [caml](https://github.com/wikibonsai/caml), slugs and escaping from [twine-utils](https://github.com/wikibonsai/twine-utils).
+
+```mermaid
+%% wb:diagram system
+%% wb:unbound consumers
+%% wb:pkg caml = caml
+%% wb:pkg twine = twine-utils
+%% wb:role purple = owns state
+%% wb:role green = reads state
+flowchart BT
+    consumers["<b>consumers</b><br/>own the marked instance and the metadata"]
+
+    extension["<b>extension</b><br/>merges the caller's options over the defaults<br/>owns: the option defaults<hr/><i>src/index.ts, src/types.ts</i>"]
+
+    subgraph hooks[" "]
+        preprocess["<b>preprocess</b><br/>strips attrs out of the markdown and resolves each value<br/>owns: attributeCollection<hr/><i>src/lib/caml.ts</i>"]
+        postprocess["<b>postprocess</b><br/>renders the collection as one attrbox ahead of the html<br/>owns: the attrbox markup<hr/><i>src/lib/caml.ts</i>"]
+    end
+
+    caml["<b>caml</b><br/>the attr grammar and value resolver"]
+    twine["<b>twine-utils</b><br/>slugs and html escaping"]
+
+    consumers -->|"options"| extension
+    extension -->|"options"| hooks
+    consumers -->|"markdown"| preprocess
+    preprocess -->|"addAttr calls"| consumers
+    preprocess -->|"attrs"| postprocess
+    postprocess -->|"html"| consumers
+
+    preprocess -.-> caml
+    postprocess -.-> twine
+
+    style hooks stroke:#9b7fc7,stroke-width:2px,fill:none
+    style postprocess stroke:#4f9d69,stroke-width:2px,fill:none
+    style consumers stroke-dasharray:6 4,fill:none
+    style caml stroke-dasharray:6 4,fill:none
+    style twine stroke-dasharray:6 4,fill:none
+```
+
 ## Options
 
 ### `addAttr: (key: string, value: string) => void`
