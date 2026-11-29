@@ -1,3 +1,5 @@
+/** Option types for the marked-caml extension. */
+
 // option types
 
 export interface OptAttr {

@@ -4,8 +4,8 @@ import type { MarkedExtension } from 'marked';
 import type { CamlOptions } from './types';
 import { caml } from './lib/caml';
 
-
-export default function camlExtension(opts: Partial<CamlOptions> = {}): MarkedExtension {
+/** marked extension: parses caml attrs into attrbox html and `attributeCollection` metadata. */
+function camlExtension(opts: Partial<CamlOptions> = {}): MarkedExtension {
   // Set default options
   const defaults: CamlOptions = {
     attrs: {
@@ -17,14 +17,13 @@ export default function camlExtension(opts: Partial<CamlOptions> = {}): MarkedEx
       attrItem: 'attr-item',
       key: 'key__',
     },
-    // NB: no resolvers here — caml does NOT resolve wikirefs. It owns the attrbox
-    // and emits unresolved wiki markers that a co-registered marked-wikirefs resolves
-    // in a later postprocess (the enrich hand-off — see caml-wikiref-handoff /
-    // ./lib/caml). Resolvers live on wikirefsExtension() ONLY; camlExtension() takes
-    // none. With no wikirefs present, wiki attr values render as literal [[fname]].
+    // no resolvers: caml never resolves wikirefs; a co-registered marked-wikirefs upgrades the
+    // attr spans (see ./lib/caml). Without wikirefs a wiki value renders as the literal [[fname]].
   };
-  // defu(opts, defaults): user opts win, defaults fill gaps — parity with wikirefs
+  // user opts win, defaults fill gaps
   const fullOpts: CamlOptions = defu(opts, defaults) as CamlOptions;
   const extension: MarkedExtension = caml(fullOpts);
   return extension;
 }
+
+export default camlExtension;
