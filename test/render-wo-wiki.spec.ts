@@ -9,15 +9,11 @@ import camlExtension from '../src';
 import { attributeCollection } from '../src/lib/caml';
 
 
-// caml ALONE (no marked-wikirefs co-registered). caml never resolves wikirefs — a
-// wiki-valued attribute renders as a plain string span (the 'string' type class) showing
-// the literal [[fname]]. Runs the shared primitives (camlCases) + the standalone wiki
-// cases (camlWikiNoParseCases). caml + wikirefs is covered in render-w-wiki.spec.ts.
+// caml alone (no marked-wikirefs): a wiki value renders as a plain string span (the 'string'
+// type class) showing the literal [[fname]]. caml + wikirefs is covered in render-w-wiki.spec.ts.
 
 // marked-specific HTML adjustments:
 // - preserves leading whitespace in paragraphs (markdown-it strips it)
-// - multi-line attrs are preprocessed first, so they appear before regular attrs in the
-//   attrbox (different order from markdown-it, which preserves source order)
 function markedifyHtml(descr: string, html: string): string {
   if (descr === '[[wikirefs]]; unprefixed; single; [[wikilinks]]; should not be processed here') {
     return html.replace('<p>attribute ::</p>', '<p> attribute ::</p>');
@@ -106,9 +102,8 @@ describe('marked-caml: caml alone (no wikirefs)', () => {
 
   });
 
-  // hand-off: caml never resolves/fabricates a wiki link — a wiki value renders like any
-  // other value, a plain string span showing the literal [[fname]]. A co-registered
-  // marked-wikirefs upgrades these spans to links. See caml-wikiref-handoff.
+  // caml never resolves a wiki value: it renders a plain string span showing the literal
+  // [[fname]]; a co-registered marked-wikirefs upgrades those spans to links.
   describe('wiki attr value: string span', () => {
 
     it('renders a wiki value as a plain string span (no href, no marker)', () => {

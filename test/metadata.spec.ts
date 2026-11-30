@@ -1,31 +1,39 @@
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import sinon from 'sinon';
 
 import { Marked } from 'marked';
-import camlExtension from '../src';
-// the wikirefs sibling is a devDep for the co-registration (dual) case ONLY. gate on it:
-// if it isn't installed, the dual case SKIPS rather than crashing on a missing import.
-/* eslint-disable @typescript-eslint/no-var-requires */
-let wikirefsExtension: any;
-// package-name first (published/pnp future); relative dist fallback because
-// berry cannot materialize a virtualized portal (peer-carrying sibling) under
-// the pnpm linker — without it the dual suite silently skips.
-try { const m = require('@wikibonsai/marked-wikirefs'); wikirefsExtension = (m && m.default) || m; } catch {
-  try { const m = require('../../marked-wikirefs/dist/index.cjs.js'); wikirefsExtension = (m && m.default) || m; } catch { /* sibling not built — dual suite skips */ }
-}
-/* eslint-enable @typescript-eslint/no-var-requires */
-const hasWikirefsSibling: boolean = !!wikirefsExtension;
 
 import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
+
+import camlExtension from '../src';
+// the wikirefs sibling is a devDep for the dual case only: when it is not installed, that case skips.
+const requireSibling: NodeRequire = createRequire(__filename);
+let wikirefsExtension: any;
+// package name first; relative dist fallback because berry cannot materialize a virtualized
+// portal (a peer-carrying sibling) under the pnpm linker, and without it the dual case skips.
+try {
+  const m: any = requireSibling('@wikibonsai/marked-wikirefs');
+  wikirefsExtension = (m && m.default) || m;
+} catch (pkgErr: unknown) {
+  if ((pkgErr as NodeJS.ErrnoException).code !== 'MODULE_NOT_FOUND') { throw pkgErr; }
+  try {
+    const m: any = requireSibling('../../marked-wikirefs/dist/index.cjs.js');
+    wikirefsExtension = (m && m.default) || m;
+  } catch (distErr: unknown) {
+    // sibling not built: the dual suite skips; any other load failure is a real error
+    if ((distErr as NodeJS.ErrnoException).code !== 'MODULE_NOT_FOUND') { throw distErr; }
+  }
+}
+const hasWikirefsSibling: boolean = !!wikirefsExtension;
 
 
 let mockOpts: any;
 let fakeAddAttr: any;
 
-// metadata: the addAttr() callback. marked-caml's signature is (key, value) — NO env (env is
-// a markdown-it construct for cross-stage value passing). caml reports a wiki value as the
-// literal '[[fname]]', both standalone AND co-registered with wikirefs — caml never resolves;
-// the hand-off is text-based (marked-wikirefs re-scans the span text). See caml-wikiref-handoff.
+// the addAttr() callback takes (key, value), no env. a wiki value reports as the literal
+// '[[fname]]' both alone and with wikirefs co-registered: caml never resolves, and
+// marked-wikirefs re-scans the span text.
 describe('metadata', () => {
 
   beforeEach(() => {
@@ -44,8 +52,8 @@ describe('metadata', () => {
   const testMetaData = (params: any) =>
     async () => {
       const exts: any[] = params.wikirefs
-        ? [wikirefsExtension(makeMockOptsForRenderOnly()), camlExtension(mockOpts)]
-        : [camlExtension(mockOpts)];
+                        ? [wikirefsExtension(makeMockOptsForRenderOnly()), camlExtension(mockOpts)]
+                        : [camlExtension(mockOpts)];
       await new Marked(...exts).parse(params.mkdn);
       assert.strictEqual(fakeAddAttr.called, true);
       assert.deepStrictEqual(fakeAddAttr.getCall(0).args, params.args);
