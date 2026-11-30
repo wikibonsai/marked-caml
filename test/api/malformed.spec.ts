@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { Marked } from 'marked';
 
-import camlExtension from '../src';
+import camlExtension from '../../src';
 
 
 // malformed input (failure tier): the render path never throws and always returns a string;

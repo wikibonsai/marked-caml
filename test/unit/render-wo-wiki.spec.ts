@@ -5,8 +5,8 @@ import type * as caml from '@wikibonsai/caml';
 import type { CamlTestCase } from '@wikibonsai/caml-spec';
 import { camlCases, camlWikiNoParseCases } from '@wikibonsai/caml-spec';
 
-import camlExtension from '../src';
-import { attributeCollection } from '../src/lib/caml';
+import camlExtension from '../../src';
+import { attributeCollection } from '../../src/lib/caml';
 
 
 // caml alone (no marked-wikirefs): a wiki value renders as a plain string span (the 'string'

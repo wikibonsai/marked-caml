@@ -12,7 +12,7 @@ import {
   makeMockOptsForRenderOnly,
 } from '@wikibonsai/wikirefs-spec';
 
-import camlExtension from '../src';
+import camlExtension from '../../src';
 // the wikirefs sibling is a devDep for the dual suite only: when it is not installed, the suite skips.
 const requireSibling: NodeRequire = createRequire(__filename);
 let wikirefsExtension: any;
@@ -24,7 +24,7 @@ try {
 } catch (pkgErr: unknown) {
   if ((pkgErr as NodeJS.ErrnoException).code !== 'MODULE_NOT_FOUND') { throw pkgErr; }
   try {
-    const m: any = requireSibling('../../marked-wikirefs/dist/index.cjs.js');
+    const m: any = requireSibling('../../../marked-wikirefs/dist/index.cjs.js');
     wikirefsExtension = (m && m.default) || m;
   } catch (distErr: unknown) {
     // sibling not built: the dual suite skips; any other load failure is a real error
