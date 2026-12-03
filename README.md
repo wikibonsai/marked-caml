@@ -66,8 +66,8 @@ flowchart TB
 
     preprocess -->|"attrs"| postprocess
     hooks -.->|"options"| extension
-    extension -.->|"options"| consumers
-    preprocess -.->|"markdown in; addAttr calls"| consumers
+    extension -.->|"options in, MarkedExtension out"| consumers
+    preprocess -.->|"markdown in, stripped markdown, addAttr calls out"| consumers
     postprocess -->|"html"| consumers
 
     style hooks stroke:#9b7fc7,stroke-width:2px,fill:none
