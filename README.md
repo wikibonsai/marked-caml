@@ -64,11 +64,11 @@ flowchart TB
 
     consumers["<b>consumers</b><br/>own the marked instance and the metadata"]
 
-    preprocess -->|"attrs"| postprocess
-    hooks -.->|"options"| extension
+    preprocess -->|"markdown in, attrs out"| postprocess
+    hooks -.->|"merged options in, MarkedExtension out"| extension
     extension -.->|"options in, MarkedExtension out"| consumers
-    preprocess -.->|"markdown in, stripped markdown, addAttr calls out"| consumers
-    postprocess -->|"html"| consumers
+    preprocess -.->|"markdown in, stripped markdown and addAttr calls out"| consumers
+    postprocess -->|"html in, html with attrbox out"| consumers
 
     style hooks stroke:#9b7fc7,stroke-width:2px,fill:none
     style postprocess stroke:#4f9d69,stroke-width:2px,fill:none
