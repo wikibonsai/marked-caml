@@ -14,6 +14,7 @@ import {
 
 import camlExtension from '../../src';
 // the wikirefs sibling is a devDep for the dual suite only: when it is not installed, the suite skips.
+
 const requireSibling: NodeRequire = createRequire(__filename);
 let wikirefsExtension: any;
 // package name first; relative dist fallback because berry cannot materialize a virtualized
@@ -34,17 +35,19 @@ try {
 const hasWikirefsSibling: boolean = !!wikirefsExtension;
 
 
-// caml + wikirefs co-registered: caml's preprocess strips the attrs first and owns the attrbox;
-// wikirefs upgrades caml's string spans for wiki values to resolved links. caml registers last
-// so its hooks run first (marked runs hooks in reverse registration order); parses are awaited
-// because wikirefs' embed hook is async.
+/**
+ * caml + wikirefs co-registered: caml strips the attrs first and owns the attrbox; wikirefs
+ * upgrades caml's string spans for wiki values to resolved links; parses await its async embed hook
+ */
 interface RenderCase { mkdn: string; html: string; descr?: string; caml?: boolean; }
 
-// a row with `caml: false` asserts the wikirefs-alone reading; with caml co-registered the
-// shape is a caml attr, so skip it (undefined counts as valid, hence `!== false`).
+/**
+ * a row with `caml: false` asserts the wikirefs-alone reading; with caml co-registered the
+ * shape is a caml attr, so skip it (undefined counts as valid, hence `!== false`)
+ */
 const validUnderCaml = (testcase: RenderCase): boolean => testcase.caml !== false;
 
-// marked html adjustments (marked preserves leading whitespace in paragraphs)
+/** marked html adjustments (marked preserves leading whitespace in paragraphs) */
 function markedifyHtml(descr: string, html: string): string {
   if (descr === '[[wikirefs]]; unprefixed; single; [[wikilinks]]; should not be processed here') {
     return html.replace('<p>attribute ::</p>', '<p> attribute ::</p>');

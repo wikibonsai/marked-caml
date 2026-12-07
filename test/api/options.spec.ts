@@ -5,7 +5,7 @@ import { Marked } from 'marked';
 
 import camlExtension from '../../src';
 
-// the index exports no option type, so take it from the extension's signature
+/** the index exports no option type, so take it from the extension's signature */
 type CamlExtensionOpts = Parameters<typeof camlExtension>[0];
 
 

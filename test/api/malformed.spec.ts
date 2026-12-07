@@ -12,11 +12,11 @@ import camlExtension from '../../src';
 
 interface MalformedCase {
   mkdn: string;
-  // includes-style fragments the output must contain; empty when only no-crash is asserted
+  /** includes-style fragments the output must contain; empty when only no-crash is asserted */
   passthrough: string[];
 }
 
-// a fresh marked instance per case, caml alone (as in render-wo-wiki.spec)
+/** a fresh marked instance per case, caml alone (as in render-wo-wiki.spec) */
 const testMalformed = (params: MalformedCase) =>
   (): void => {
     const md: Marked = new Marked(camlExtension());

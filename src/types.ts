@@ -1,4 +1,4 @@
-/** Option types for the marked-caml extension. */
+/** option types for the marked-caml extension */
 
 // option types
 

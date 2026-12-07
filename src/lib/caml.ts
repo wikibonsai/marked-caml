@@ -1,6 +1,6 @@
 /**
  * marked extension for caml attrs: the preprocess hook strips `: key :: value` lines out of
- * the markdown into `attributeCollection`; the postprocess hook prepends them as one attrbox.
+ * the markdown into `attributeCollection`; the postprocess hook prepends them as one attrbox
  */
 import type { MarkedExtension } from 'marked';
 

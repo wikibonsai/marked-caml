@@ -11,7 +11,7 @@ const OPTS: CamlOptions = {
   cssNames: { attr: 'attr', attrbox: 'attrbox', attrItem: 'attr-item', key: 'key__' },
 };
 
-// the hooks caml defines, called directly with no marked instance
+/** the hooks caml defines, called directly with no marked instance */
 interface CamlHooks {
   preprocess: (markdown: string) => string;
   postprocess: (html: string) => string;
