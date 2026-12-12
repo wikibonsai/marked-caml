@@ -1,11 +1,11 @@
 import { defu } from 'defu';
 
 import type { MarkedExtension } from 'marked';
-import type { CamlOptions } from './types';
+import type { CamlOptions, CamlOptionOverrides } from './types';
 import { caml } from './lib/caml';
 
 /** marked extension: parses caml attrs into attrbox html and `attributeCollection` metadata */
-function camlExtension(opts: Partial<CamlOptions> = {}): MarkedExtension {
+function camlExtension(opts: CamlOptionOverrides = {}): MarkedExtension {
   // Set default options
   const defaults: CamlOptions = {
     attrs: {
