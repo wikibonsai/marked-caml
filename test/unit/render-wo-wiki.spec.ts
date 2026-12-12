@@ -89,7 +89,8 @@ describe('marked-caml: caml alone (no wikirefs)', () => {
 
     it('attributeCollection should only contain keys from most recent parse', () => {
       const md1 = new Marked(camlExtension());
-      md1.parse(':color::blue\n:size::large\n');
+      md1.parse(':color::blue\n'
+              + ':size::large\n');
       assert.ok(attributeCollection['color'], 'should have "color"');
       assert.ok(attributeCollection['size'], 'should have "size"');
 

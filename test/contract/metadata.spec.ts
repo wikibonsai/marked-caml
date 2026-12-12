@@ -58,7 +58,9 @@ describe('contract: addAttr reports every attr value in source order', () => {
       mkdn: ': note :: >\n'
           + '  folded line one\n'
           + '  line two\n',
-      calls: [['note', ' >\n  folded line one\n  line two']],
+      calls: [['note', ' >\n'
+                     + '  folded line one\n'
+                     + '  line two']],
     }));
 
     it('a block as a markdown list item reports its source text, marker included', testMetadata({
@@ -67,7 +69,9 @@ describe('contract: addAttr reports every attr value in source order', () => {
           + '- |\n'
           + '  lit one\n'
           + '  lit two\n',
-      calls: [['list', 'a'], ['list', '|\n  lit one\n  lit two']],
+      calls: [['list', 'a'], ['list', '|\n'
+                                    + '  lit one\n'
+                                    + '  lit two']],
     }));
 
     it('attrs.render false still reports the attrs', testMetadata({

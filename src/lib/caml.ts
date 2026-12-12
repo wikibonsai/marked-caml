@@ -79,7 +79,8 @@ export function caml(opts: CamlOptions): MarkedExtension {
       html += '</div>\n';
     }
 
-    html += '</dl>\n</aside>\n';
+    html += '</dl>\n'
+          + '</aside>\n';
     return html;
   }
 
