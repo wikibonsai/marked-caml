@@ -47,7 +47,7 @@ For syntax specifications, see the [caml-spec](https://github.com/wikibonsai/cam
 
 ## System
 
-The extension merges the caller's options over the defaults and hands marked two hooks. The preprocess hook strips `: key :: value` lines out of the markdown into a collection and reports each value through `addAttr`; the postprocess hook renders that collection as one attrbox ahead of the html. Attr syntax and value typing come from [caml](https://github.com/wikibonsai/caml), slugs and escaping from [twine-utils](https://github.com/wikibonsai/twine-utils).
+The extension merges the caller's options over the defaults and hands marked two hooks. The preprocess hook strips `: key :: value` lines out of the markdown into a collection and reports each value through `addAttr`; the postprocess hook renders that collection as one attrbox ahead of the html. Attr syntax, value typing, and each mkdn list's extent (`walkList`) come from [caml](https://github.com/wikibonsai/caml), slugs and escaping from [twine-utils](https://github.com/wikibonsai/twine-utils).
 
 ```mermaid
 %% wb:diagram system

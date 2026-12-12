@@ -77,6 +77,104 @@ describe('unit: caml hooks', () => {
       expdAttrs: {},
     }));
 
+    it('reads a mkdn list to its last item when no line break follows it', testPreprocess({
+      mkdn: ': tag ::\n'
+          + '- a\n'
+          + '- b',
+      expdMkdn: '',
+      expdAttrs: {
+        tag: [
+          { type: 'string', string: 'a', value: 'a' },
+          { type: 'string', string: 'b', value: 'b' },
+        ],
+      },
+    }));
+
+    it('reads a lone mkdn list item when no line break follows it', testPreprocess({
+      mkdn: ': tag ::\n'
+          + '- a',
+      expdMkdn: '',
+      expdAttrs: { tag: [{ type: 'string', string: 'a', value: 'a' }] },
+    }));
+
+    it('leaves the prose after a block item and a blank line in the markdown', testPreprocess({
+      mkdn: ': tag ::\n'
+          + '- |\n'
+          + '  a\n'
+          + '\n'
+          + 'prose\n',
+      expdMkdn: 'prose\n',
+      expdAttrs: {
+        tag: [
+          {
+            type: 'string',
+            string: '|\n'
+                  + '  a',
+            value: 'a\n',
+          },
+        ],
+      },
+    }));
+
+    it('reads the items after a block item and a blank line', testPreprocess({
+      mkdn: ': tag ::\n'
+          + '- |\n'
+          + '  a\n'
+          + '\n'
+          + '- b\n'
+          + '- c\n',
+      expdMkdn: '',
+      expdAttrs: {
+        tag: [
+          {
+            type: 'string',
+            string: '|\n'
+                  + '  a',
+            value: 'a\n',
+          },
+          { type: 'string', string: 'b', value: 'b' },
+          { type: 'string', string: 'c', value: 'c' },
+        ],
+      },
+    }));
+
+    it('ends a block item at a line less than two spaces past its bullet', testPreprocess({
+      mkdn: ': tag ::\n'
+          + '- |\n'
+          + '  a\n'
+          + ' b\n',
+      expdMkdn: ' b\n',
+      expdAttrs: {
+        tag: [
+          {
+            type: 'string',
+            string: '|\n'
+                  + '  a',
+            value: 'a\n',
+          },
+        ],
+      },
+    }));
+
+    it('reads a block item body line shaped like an attr as body text', testPreprocess({
+      mkdn: ': tag ::\n'
+          + '- |\n'
+          + '  key :: v\n'
+          + '- last\n',
+      expdMkdn: '',
+      expdAttrs: {
+        tag: [
+          {
+            type: 'string',
+            string: '|\n'
+                  + '  key :: v',
+            value: 'key :: v\n',
+          },
+          { type: 'string', string: 'last', value: 'last' },
+        ],
+      },
+    }));
+
   });
 
   describe('postprocess', () => {

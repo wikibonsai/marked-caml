@@ -116,70 +116,6 @@ export function caml(opts: CamlOptions): MarkedExtension {
   }
 
   /**
-   * Parse mkdn-separated list items.
-   * The listText starts with \n and contains lines like "- value".
-   */
-  function parseMkdnList(listText: string): CamlValData[] {
-    const items: CamlValData[] = [];
-    const lines: string[] = listText.split('\n');
-
-    for (let i: number = 0; i < lines.length; i++) {
-      const line: string = lines[i];
-      const m: RegExpExecArray | null = CAML.RGX.LINE.LIST_ITEM.exec(line);
-      if (m) {
-        const val: string = m[2];
-        // Check if this list item is a multi-line block marker
-        if (new RegExp('^' + CAML.RGX.MARKER.MLINE_STR.source + '$').test(val.trim())) {
-          const marker: string = val.trim();
-          const contentLines: string[] = [];
-          const pendingEmpty: string[] = [];
-          i++;
-          while (i < lines.length) {
-            const nextLine: string = lines[i];
-            // continuation line must be indented
-            if (/^\s+\S/.test(nextLine)) {
-              // Flush pending empty lines
-              contentLines.push(...pendingEmpty);
-              pendingEmpty.length = 0;
-              contentLines.push(nextLine);
-              i++;
-            } else if (nextLine.trim().length === 0) {
-              // Could be trailing or in-between empty lines
-              pendingEmpty.push(nextLine);
-              i++;
-            } else {
-              i--; // back up so outer loop processes this line
-              break;
-            }
-          }
-          // Build resolve input
-          // Use full trailing newlines for correct value, fix string to strip one
-          const trailingNewlines: string = pendingEmpty.length > 0
-                                         ? '\n'.repeat(pendingEmpty.length)
-                                         : '';
-          const trimmedTrailingNewlines: string = pendingEmpty.length > 1
-                                                ? '\n'.repeat(pendingEmpty.length - 1)
-                                                : '';
-          const resolveInput: string = contentLines.length > 0
-                                     ? marker + '\n' + contentLines.join('\n') + trailingNewlines
-                                     : marker + '\n';
-          const isKeepMode: boolean = marker.endsWith('+');
-          const mlineItem: CamlValData = CAML.resolve(resolveInput);
-          const keptNewlines: string = isKeepMode ? trailingNewlines : trimmedTrailingNewlines;
-          mlineItem.string = contentLines.length > 0
-                           ? marker + '\n' + contentLines.join('\n') + keptNewlines
-                           : marker + '\n';
-          items.push(mlineItem);
-        } else {
-          items.push(CAML.resolve(val));
-        }
-      }
-    }
-
-    return items;
-  }
-
-  /**
    * Check if a position in the markdown is at the "top level"
    * (not inside a code block, blockquote, list item, etc.)
    */
@@ -318,43 +254,34 @@ export function caml(opts: CamlOptions): MarkedExtension {
           // at most one space after '::' (more is not an attr); a newline-led mkdn list is fine.
           if (/::[ \t]{2,}/.test(fullMatch)) { continue; }
 
+          const keyLineHasValue: boolean = !valText.startsWith('\n') && (valText.trim().length > 0);
+          // a key line with no value opens a mkdn list: caml's walkList reads it to its last item,
+          // through block bodies and the items after them
+          const walk: CAML.CamlListWalk | null = keyLineHasValue
+                                              ? null
+                                              : CAML.walkList(markdown.slice(start).split('\n'));
+          if (walk !== null && walk.items.length > 0) {
+            for (const item of walk.items) {
+              pending.push({
+                start,
+                key,
+                item: { type: item.type, string: item.string, value: item.value },
+              });
+            }
+            replacements.push({
+              start: start,
+              end: start + walk.end,
+              replacement: '',
+            });
+            // resume past the lines the walk read, so a block body is not scanned for attrs
+            camlRgx.lastIndex = start + walk.end;
+            continue;
+          }
+
           let items: CamlValData[];
 
-          if (valText.startsWith('\n')) {
-            // mkdn-separated list: value starts with newline followed by list items
-            // Check if any list item ends with a multi-line marker (>, |, >-, >|)
-            const lastListItem: string = valText.trimEnd().split('\n').pop() || '';
-            const mkdnMlineCheck: RegExpExecArray | null = new RegExp(
-              '^\\s*[+*-]\\s+' + CAML.RGX.MARKER.MLINE_STR.source + '\\s*$',
-            ).exec(lastListItem);
-            if (mkdnMlineCheck) {
-              // The CAML regex didn't capture the indented content lines
-              // Look ahead in source for continuation
-              const afterMatch: string = markdown.substring(start + fullMatch.length);
-              // Collect all the indented/empty lines after the CAML match
-              const extraMatch: RegExpExecArray | null = /^((?:\s+\S[^\n]*\n|\s*\n)*)/m.exec(afterMatch);
-              const extraConsumed: number = extraMatch ? extraMatch[0].length : 0;
-              const mlineExtraContent: string = afterMatch.substring(0, extraConsumed);
-              // Rebuild valText with the continuation content appended
-              const extendedValText: string = valText + mlineExtraContent;
-              items = parseMkdnList(extendedValText);
-              // Update replacement to cover extra consumed content
-              replacements.push({
-                start: start,
-                end: start + fullMatch.length + extraConsumed,
-                replacement: '',
-              });
-              if (items.length > 0) {
-                for (const item of items) {
-                  pending.push({ start, key, item });
-                }
-              }
-              continue;
-            } else {
-              items = parseMkdnList(valText);
-            }
-          } else if (valText.trim().length === 0) {
-            // no value follows: an empty value, which resolves to null
+          if (!keyLineHasValue) {
+            // no value and no list items follow: an empty value, which resolves to null
             items = [CAML.resolve('')];
           } else {
             // inline value (single or comma-separated)
