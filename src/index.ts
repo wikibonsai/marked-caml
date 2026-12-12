@@ -1,18 +1,11 @@
 import { defu } from 'defu';
 
 import type { MarkedExtension } from 'marked';
-import type { CamlOptions, OptAttr, OptCssNames } from './types';
+import type { CamlOptions } from './types';
 import { caml } from './lib/caml';
 
-/** the options a caller passes: each one left out takes its default */
-interface CamlExtensionOpts {
-  addAttr?: (key: string, value: string) => void;
-  attrs?: OptAttr;
-  cssNames?: OptCssNames;
-}
-
 /** marked extension: parses caml attrs into attrbox html and `attributeCollection` metadata */
-function camlExtension(opts: CamlExtensionOpts = {}): MarkedExtension {
+function camlExtension(opts: Partial<CamlOptions> = {}): MarkedExtension {
   // Set default options
   const defaults: CamlOptions = {
     attrs: {
