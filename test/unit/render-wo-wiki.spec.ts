@@ -51,10 +51,22 @@ function run(contextMsg: string, tests: CamlTestCase[]): void {
             assert.ok(attributeCollection[key], `expected key "${key}" in attributeCollection`);
             const expdItems: caml.CamlValData[] = expdParse[key];
             const actlItems: caml.CamlValData[] = attributeCollection[key];
-            assert.strictEqual(actlItems.length, expdItems.length, `item count mismatch for key "${key}"`);
+            assert.strictEqual(
+              actlItems.length,
+              expdItems.length,
+              `item count mismatch for key "${key}"`,
+            );
             for (let j = 0; j < expdItems.length; j++) {
-              assert.strictEqual(actlItems[j].type, expdItems[j].type, `type mismatch for "${key}"[${j}]`);
-              assert.strictEqual(actlItems[j].string, expdItems[j].string, `string mismatch for "${key}"[${j}]`);
+              assert.strictEqual(
+                actlItems[j].type,
+                expdItems[j].type,
+                `type mismatch for "${key}"[${j}]`,
+              );
+              assert.strictEqual(
+                actlItems[j].string,
+                expdItems[j].string,
+                `string mismatch for "${key}"[${j}]`,
+              );
             }
           }
         }
@@ -84,7 +96,11 @@ describe('marked-caml: caml alone (no wikirefs)', () => {
       const md2 = new Marked(camlExtension());
       md2.parse(':author::Jane Doe\n');
       assert.ok(attributeCollection['author'], 'second parse should have "author"');
-      assert.strictEqual(attributeCollection['title'], undefined, 'attributeCollection should NOT retain "title" from first parse');
+      assert.strictEqual(
+        attributeCollection['title'],
+        undefined,
+        'attributeCollection should NOT retain "title" from first parse',
+      );
     });
 
     it('attributeCollection should only contain keys from most recent parse', () => {
@@ -96,9 +112,21 @@ describe('marked-caml: caml alone (no wikirefs)', () => {
 
       md1.parse(':shape::circle\n');
       assert.ok(attributeCollection['shape'], 'should have "shape" after second parse');
-      assert.strictEqual(attributeCollection['color'], undefined, '"color" should be gone after second parse');
-      assert.strictEqual(attributeCollection['size'], undefined, '"size" should be gone after second parse');
-      assert.strictEqual(Object.keys(attributeCollection).length, 1, 'should only have 1 key after second parse');
+      assert.strictEqual(
+        attributeCollection['color'],
+        undefined,
+        '"color" should be gone after second parse',
+      );
+      assert.strictEqual(
+        attributeCollection['size'],
+        undefined,
+        '"size" should be gone after second parse',
+      );
+      assert.strictEqual(
+        Object.keys(attributeCollection).length,
+        1,
+        'should only have 1 key after second parse',
+      );
     });
 
   });
@@ -110,7 +138,10 @@ describe('marked-caml: caml alone (no wikirefs)', () => {
     it('renders a wiki value as a plain string span (no href, no marker)', () => {
       const md = new Marked(camlExtension());
       const html: string = md.parse(':linktype::[[fname-a]]\n') as string;
-      assert.ok(html.includes('<span class="attr string">[[fname-a]]</span>'), 'string span with [[fname]]');
+      assert.ok(
+        html.includes('<span class="attr string">[[fname-a]]</span>'),
+        'string span with [[fname]]',
+      );
       assert.ok(!/href=/.test(html), 'must NOT fabricate an href');
       assert.ok(!html.includes('data-wikiref'), 'no hand-off attribute in output');
     });
@@ -121,7 +152,10 @@ describe('marked-caml: caml alone (no wikirefs)', () => {
         resolveHtmlText: (f: string) => f,
       } as any));
       const html: string = md.parse(':attrtype::[[fname-a]]\n') as string;
-      assert.ok(html.includes('<span class="attr string">[[fname-a]]</span>'), 'string span (resolvers ignored)');
+      assert.ok(
+        html.includes('<span class="attr string">[[fname-a]]</span>'),
+        'string span (resolvers ignored)',
+      );
       assert.ok(!/href=/.test(html), 'no href even with resolvers');
     });
 

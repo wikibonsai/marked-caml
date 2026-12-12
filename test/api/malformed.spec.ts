@@ -24,7 +24,10 @@ const testMalformed = (params: MalformedCase) =>
     assert.doesNotThrow(() => { actl = md.parse(params.mkdn) as string; });
     assert.strictEqual(typeof actl, 'string');
     for (const fragment of params.passthrough) {
-      assert.ok(actl.includes(fragment), `raw text should pass through: ${JSON.stringify(fragment).slice(0, 60)}`);
+      assert.ok(
+        actl.includes(fragment),
+        `raw text should pass through: ${JSON.stringify(fragment).slice(0, 60)}`,
+      );
     }
   };
 

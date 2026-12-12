@@ -59,7 +59,8 @@ export function caml(opts: CamlOptions): MarkedExtension {
 
     for (const key in attributeCollection) {
       html += '<div class="' + (opts.cssNames.attrItem || 'attr-item') + '">\n';
-      // the dt class is the cssNames.key prefix + the key's slug; the note-derived key is escaped here.
+      // the dt class is the cssNames.key prefix + the key's slug;
+      // the note-derived key is escaped here.
       const keyCls: string = `${opts.cssNames.key || 'key__'}${twine.slugify(key)}`;
       html += `<dt class="${keyCls}">`
             +   twine.escapeHTML(key)

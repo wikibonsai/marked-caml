@@ -7,7 +7,8 @@ import { Marked } from 'marked';
 import { makeMockOptsForRenderOnly } from '@wikibonsai/wikirefs-spec';
 
 import camlExtension from '../../src';
-// the wikirefs sibling is a devDep for the dual case only: when it is not installed, that case skips.
+// the wikirefs sibling is a devDep for the dual case only:
+// when it is not installed, that case skips.
 
 const requireSibling: NodeRequire = createRequire(__filename);
 let wikirefsExtension: any;

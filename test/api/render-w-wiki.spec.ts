@@ -13,7 +13,8 @@ import {
 } from '@wikibonsai/wikirefs-spec';
 
 import camlExtension from '../../src';
-// the wikirefs sibling is a devDep for the dual suite only: when it is not installed, the suite skips.
+// the wikirefs sibling is a devDep for the dual suite only:
+// when it is not installed, the suite skips.
 
 const requireSibling: NodeRequire = createRequire(__filename);
 let wikirefsExtension: any;
@@ -120,17 +121,27 @@ function run(contextMsg: string, tests: RenderCase[]): void {
     });
   });
 
-  it('wikirefs stands down: caml owns the attrbox (single attrbox, wiki value resolved)', async () => {
-    const md = new Marked(
-      markedFootnote(),
-      wikirefsExtension(makeMockOptsForRenderOnly()),
-      camlExtension(),
-    );
-    const html: string = (await md.parse(':attrtype::[[fname-a]]\n')) as string;
-    assert.strictEqual((html.match(/<aside class="attrbox">/g) || []).length, 1, 'exactly one attrbox (no double)');
-    assert.ok(html.includes('<a class="attr wiki"'), 'wiki value resolved by wikirefs (clean anchor; the key rides the dt)');
-    assert.ok(html.includes('<dt class="key__attrtype">'), 'caml key__ dt (the joint-case rule)');
-  });
+  it(
+    'wikirefs stands down: caml owns the attrbox (single attrbox, wiki value resolved)',
+    async () => {
+      const md = new Marked(
+        markedFootnote(),
+        wikirefsExtension(makeMockOptsForRenderOnly()),
+        camlExtension(),
+      );
+      const html: string = (await md.parse(':attrtype::[[fname-a]]\n')) as string;
+      assert.strictEqual(
+        (html.match(/<aside class="attrbox">/g) || []).length,
+        1,
+        'exactly one attrbox (no double)',
+      );
+      assert.ok(
+        html.includes('<a class="attr wiki"'),
+        'wiki value resolved by wikirefs (clean anchor; the key rides the dt)',
+      );
+      assert.ok(html.includes('<dt class="key__attrtype">'), 'caml key__ dt (the joint-case rule)');
+    },
+  );
 
   describe('render', () => {
 
