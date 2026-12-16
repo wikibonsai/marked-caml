@@ -18,6 +18,7 @@
   "main": "./dist/index.cjs.js",
   "module": "./dist/index.esm.js",
   "browser": "./dist/index.umd.js",
+  "types": "./dist/index.d.ts",
   "scripts": {
     "build": "rollup -c && tsc -p tsconfig.build.json",
     "clean": "del dist",
@@ -28,6 +29,11 @@
     "ci": "e=0; yarn test || e=1; yarn lint || e=1; yarn format || e=1; yarn doc || e=1; exit $e",
     "test": "yarn clean && yarn build && nyc mocha",
     "doc": "doc"
+  },
+  "packageManager": "yarn@4.18.1",
+  "resolutions": {
+    "@wikibonsai/caml": "portal:../../base/caml",
+    "@wikibonsai/twine-utils": "portal:../../base/twine-utils"
   },
   "dependencies": {
     "@wikibonsai/caml": "^0.0.12",
@@ -70,11 +76,5 @@
     "wikiref",
     "wikirefs",
     "zettelkasten"
-  ],
-  "packageManager": "yarn@4.18.1",
-  "types": "./dist/index.d.ts",
-  "resolutions": {
-    "@wikibonsai/caml": "portal:../../base/caml",
-    "@wikibonsai/twine-utils": "portal:../../base/twine-utils"
-  }
+  ]
 }
