@@ -49,6 +49,8 @@ For syntax specifications, see the [caml-spec](https://github.com/wikibonsai/cam
 
 The extension merges the caller's options over the defaults and hands marked two hooks. The preprocess hook strips `: key :: value` lines out of the markdown into a collection and reports each value through `addAttr`; the postprocess hook renders that collection as one attrbox ahead of the html. Attr syntax, value typing, and each mkdn list's extent (`walkList`) come from [caml](https://github.com/wikibonsai/caml), slugs and escaping from [twine-utils](https://github.com/wikibonsai/twine-utils).
 
+Raw html is text to the attr pass: the preprocess hook reads attr lines before marked's lexer runs, so an html block does not hide an attr line beside or inside it. The tags render as marked renders raw html, or as escaped text when [marked-wikirefs](https://github.com/wikibonsai/marked-wikirefs) is registered on the same instance.
+
 ```mermaid
 %% wb:diagram system
 %% wb:unbound consumers

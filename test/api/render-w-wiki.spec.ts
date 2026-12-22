@@ -48,6 +48,17 @@ interface RenderCase { mkdn: string; html: string; descr?: string; caml?: boolea
  */
 const validUnderCaml = (testcase: RenderCase): boolean => testcase.caml !== false;
 
+/** the exact-html runner for the dual pipeline: a fresh marked instance per case */
+const testRender = (params: RenderCase) => async (): Promise<void> => {
+  const md: Marked = new Marked(
+    markedFootnote(),
+    wikirefsExtension(makeMockOptsForRenderOnly()),
+    camlExtension(),
+  );
+  const actlHTML: string = (await md.parse(params.mkdn)) as string;
+  assert.strictEqual(actlHTML, params.html);
+};
+
 /** marked html adjustments (marked preserves leading whitespace in paragraphs) */
 function markedifyHtml(descr: string, html: string): string {
   if (descr === '[[wikirefs]]; unprefixed; single; [[wikilinks]]; should not be processed here') {
@@ -160,6 +171,42 @@ function run(contextMsg: string, tests: RenderCase[]): void {
                      && tc.descr.includes('fall-through; wikiattr -> wikilink')
                      && !tc.descr.includes('footnote'))
         .filter(validUnderCaml));
+
+  });
+
+  // raw html is text: caml's preprocess hook strips the attr line before marked's lexer runs, and
+  // wikirefs turns off marked's html and tag tokenizers, so the tags render as escaped text
+  describe('render; raw html as text', () => {
+
+    it('a wiki attr below a tag line fills the attrbox and the tag is escaped text', testRender({
+      mkdn: '<tag>\n'
+          + ': k :: [[fname-a]]\n',
+      html: '<aside class="attrbox">\n'
+          +   '<dl>\n'
+          +     '<div class="attr-item">\n'
+          +       '<dt class="key__k">k</dt>\n'
+          +       '<dd><a class="attr wiki" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a></dd>\n'
+          +     '</div>\n'
+          +   '</dl>\n'
+          + '</aside>\n'
+          + '<p>&lt;tag&gt;</p>\n',
+    }));
+
+    it('a wiki attr between div tags fills the attrbox and the tags are escaped text', testRender({
+      mkdn: '<div>\n'
+          + ': k :: [[fname-a]]\n'
+          + '</div>\n',
+      html: '<aside class="attrbox">\n'
+          +   '<dl>\n'
+          +     '<div class="attr-item">\n'
+          +       '<dt class="key__k">k</dt>\n'
+          +       '<dd><a class="attr wiki" href="/tests/fixtures/fname-a" data-href="/tests/fixtures/fname-a">title a</a></dd>\n'
+          +     '</div>\n'
+          +   '</dl>\n'
+          + '</aside>\n'
+          + '<p>&lt;div&gt;</p>\n'
+          + '<p>&lt;/div&gt;</p>\n',
+    }));
 
   });
 
