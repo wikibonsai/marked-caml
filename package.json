@@ -1,8 +1,8 @@
 {
   "name": "@wikibonsai/marked-caml",
-  "version": "0.0.7",
+  "version": "0.1.0",
   "description": "marked extension to add CAML (Colon Attribute Markup Language)",
-  "license": "GPL-3.0",
+  "license": "MIT",
   "author": {
     "name": "manunamz",
     "email": "manunamz@pm.me"
@@ -36,8 +36,8 @@
     "@wikibonsai/twine-utils": "portal:../../base/twine-utils"
   },
   "dependencies": {
-    "@wikibonsai/caml": "^0.0.12",
-    "@wikibonsai/twine-utils": "^0.0.0",
+    "@wikibonsai/caml": "^0.1.0",
+    "@wikibonsai/twine-utils": "^0.1.0",
     "defu": "^6.1.7"
   },
   "peerDependencies": {
